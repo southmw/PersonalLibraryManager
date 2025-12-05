@@ -1,0 +1,57 @@
+<Window x:Class="PersonalLibraryManager.Views.BatchCategoryChangeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="카테고리 일괄 변경"
+        Height="304" Width="420"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource BackgroundDarkBrush}">
+
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 헤더 -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="📁 카테고리 일괄 변경" FontSize="20" FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimaryBrush}"/>
+            <TextBlock Text="{Binding SelectedCountText}"
+                       Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,0"/>
+        </StackPanel>
+
+        <!-- 카테고리 선택 -->
+        <Border Grid.Row="1" Background="{StaticResource BackgroundMediumBrush}"
+                CornerRadius="10" Padding="20">
+            <StackPanel>
+                <TextBlock Text="변경할 카테고리를 선택하세요" Margin="0,0,0,12"
+                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                <ComboBox ItemsSource="{Binding Categories}"
+                          SelectedItem="{Binding SelectedCategory}"
+                          DisplayMemberPath="Name"
+                          Width="280" HorizontalAlignment="Left"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 버튼 -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal"
+                    HorizontalAlignment="Center" Margin="0,20,0,0">
+            <Button Content="변경"
+                    Command="{Binding ConfirmCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                    Style="{StaticResource SuccessButton}"
+                    Width="100" Margin="0,0,10,0"/>
+            <Button Content="취소"
+                    Command="{Binding CancelCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                    Style="{StaticResource SecondaryButton}"
+                    Width="100"/>
+        </StackPanel>
+    </Grid>
+</Window>

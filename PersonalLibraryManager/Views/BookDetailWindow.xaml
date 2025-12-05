@@ -1,0 +1,334 @@
+<Window x:Class="PersonalLibraryManager.Views.BookDetailWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PersonalLibraryManager.Views"
+        xmlns:models="clr-namespace:PersonalLibraryManager.Models"
+        mc:Ignorable="d"
+        Title="{Binding WindowTitle}"
+        Height="700" Width="550"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        Background="{StaticResource BackgroundDarkBrush}">
+
+    <Window.Resources>
+        <local:ReadingStatusToStringConverter x:Key="ReadingStatusConverter"/>
+        <local:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+        <local:InverseNullToVisibilityConverter x:Key="InverseNullToVisibilityConverter"/>
+        <local:ImagePathToSourceConverter x:Key="ImagePathConverter"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    </Window.Resources>
+
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- 표지 이미지 -->
+                <Border Background="{StaticResource BackgroundMediumBrush}" CornerRadius="10" Padding="20" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="📷 표지 이미지" FontWeight="SemiBold" FontSize="14"
+                                   Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,15"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="100" Height="140" Background="{StaticResource BackgroundLightBrush}"
+                                    CornerRadius="8" ClipToBounds="True" Margin="0,0,15,0">
+                                <Grid>
+                                    <TextBlock Text="📚" HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" FontSize="32"
+                                              Visibility="{Binding CurrentBook.CoverImagePath, Converter={StaticResource InverseNullToVisibilityConverter}}"/>
+                                    <Image Source="{Binding CurrentBook.CoverImagePath, Converter={StaticResource ImagePathConverter}}"
+                                           Stretch="UniformToFill"
+                                           Visibility="{Binding CurrentBook.CoverImagePath, Converter={StaticResource NullToVisibilityConverter}}"/>
+                                </Grid>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <Button Content="🖼️ 이미지 선택" Margin="0,0,0,8"
+                                        Command="{Binding SelectCoverImageCommand}"
+                                        Style="{StaticResource SecondaryButton}"/>
+                                <Button Content="🗑️ 이미지 제거"
+                                        Command="{Binding RemoveCoverImageCommand}"
+                                        Visibility="{Binding CurrentBook.CoverImagePath, Converter={StaticResource NullToVisibilityConverter}}"
+                                        Style="{StaticResource DangerButton}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 기본 정보 -->
+                <Border Background="{StaticResource BackgroundMediumBrush}" CornerRadius="10" Padding="20" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="📖 기본 정보" FontWeight="SemiBold" FontSize="14"
+                                   Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,15"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- 제목 + 검색 버튼 -->
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="제목 *" VerticalAlignment="Center" Margin="0,0,0,10"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <Grid Grid.Row="0" Grid.Column="1" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0" Margin="0,0,8,0"
+                                         Text="{Binding CurrentBook.Title, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Button Grid.Column="1" Content="🔍 검색"
+                                        Command="{Binding SearchBookCommand}"
+                                        IsEnabled="{Binding IsSearching, Converter={StaticResource InverseBoolConverter}}"
+                                        Style="{StaticResource ModernButton}"
+                                        Padding="12,8"/>
+                            </Grid>
+
+                            <!-- 검색 상태 -->
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SearchStatus}"
+                                       Foreground="{StaticResource AccentBrush}" Margin="0,0,0,10"
+                                       FontSize="12"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="저자" VerticalAlignment="Center" Margin="0,0,0,10"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" Margin="0,0,0,10"
+                                     Text="{Binding CurrentBook.Author, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="번역자" VerticalAlignment="Center" Margin="0,0,0,10"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBox Grid.Row="3" Grid.Column="1" Margin="0,0,0,10"
+                                     Text="{Binding CurrentBook.Translator, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="ISBN" VerticalAlignment="Center" Margin="0,0,0,10"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBox Grid.Row="4" Grid.Column="1" Margin="0,0,0,10"
+                                     Text="{Binding CurrentBook.ISBN, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="출판일" VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <DatePicker Grid.Row="5" Grid.Column="1"
+                                        SelectedDate="{Binding CurrentBook.PublicationDate}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 검색 결과 패널 -->
+                <Border Background="{StaticResource BackgroundMediumBrush}" CornerRadius="10" Padding="15" Margin="0,0,0,15"
+                        Visibility="{Binding ShowSearchResults, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="🔎 검색 결과" FontWeight="SemiBold" FontSize="14"
+                                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <Button Content="✖" HorizontalAlignment="Right"
+                                    Command="{Binding CloseSearchResultsCommand}"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Padding="8,4" FontSize="12"/>
+                        </Grid>
+                        <ListBox ItemsSource="{Binding SearchResults}"
+                                 SelectedItem="{Binding SelectedSearchResult}"
+                                 MaxHeight="180"
+                                 Background="{StaticResource BackgroundLightBrush}"
+                                 BorderThickness="0">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="10,8"/>
+                                    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                                        Padding="{TemplateBinding Padding}"
+                                                        BorderBrush="{StaticResource BorderBrush}"
+                                                        BorderThickness="0,0,0,1">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryBrush}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource BackgroundMediumBrush}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="12">
+                                            <Run Text="{Binding Authors, Mode=OneWay}"/>
+                                            <Run Text=" | "/>
+                                            <Run Text="{Binding Publisher, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Text="* 항목을 클릭하면 정보가 자동으로 입력됩니다"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   FontSize="11" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 분류 정보 -->
+                <Border Background="{StaticResource BackgroundMediumBrush}" CornerRadius="10" Padding="20" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="📂 분류 정보" FontWeight="SemiBold" FontSize="14"
+                                   Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,15"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="카테고리 *" VerticalAlignment="Center" Margin="0,0,0,10"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <ComboBox Grid.Row="0" Grid.Column="1" Margin="0,0,0,10"
+                                      ItemsSource="{Binding Categories}"
+                                      SelectedItem="{Binding SelectedCategory}"
+                                      DisplayMemberPath="Name"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="출판사" VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <ComboBox Grid.Row="1" Grid.Column="1"
+                                      ItemsSource="{Binding Publishers}"
+                                      SelectedItem="{Binding SelectedPublisher}"
+                                      DisplayMemberPath="Name"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 읽음 상태 및 평점 -->
+                <Border Background="{StaticResource BackgroundMediumBrush}" CornerRadius="10" Padding="20" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="⭐ 읽음 상태 및 평점" FontWeight="SemiBold" FontSize="14"
+                                   Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,15"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="읽음 상태" VerticalAlignment="Center" Margin="0,0,0,10"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <ComboBox Grid.Row="0" Grid.Column="1" Margin="0,0,0,10"
+                                      ItemsSource="{Binding ReadingStatusOptions}"
+                                      SelectedItem="{Binding CurrentBook.ReadingStatus}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource ReadingStatusConverter}}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="평점" VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <ComboBox Grid.Row="1" Grid.Column="1"
+                                      ItemsSource="{Binding RatingOptions}"
+                                      SelectedItem="{Binding CurrentBook.Rating}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 도서 소개 -->
+                <Border Background="{StaticResource BackgroundMediumBrush}" CornerRadius="10" Padding="20" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="📄 도서 소개" FontWeight="SemiBold" FontSize="14"
+                                   Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,15"/>
+                        <TextBox Height="100" TextWrapping="Wrap" AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Text="{Binding CurrentBook.Description, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 가격 정보 -->
+                <Border Background="{StaticResource BackgroundMediumBrush}" CornerRadius="10" Padding="20" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="💰 가격 정보" FontWeight="SemiBold" FontSize="14"
+                                   Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,15"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="정가" VerticalAlignment="Center" Margin="0,0,0,10"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" Margin="0,0,0,10"
+                                     Text="{Binding CurrentBook.Price, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="판매가" VerticalAlignment="Center" Margin="0,0,0,10"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" Margin="0,0,0,10"
+                                     Text="{Binding CurrentBook.SalePrice, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="판매상태" VerticalAlignment="Center" Margin="0,0,0,10"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" Margin="0,0,0,10"
+                                     Text="{Binding CurrentBook.Status, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="상품 URL" VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBox Grid.Row="3" Grid.Column="1"
+                                     Text="{Binding CurrentBook.BookUrl, UpdateSourceTrigger=PropertyChanged}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 메모 -->
+                <Border Background="{StaticResource BackgroundMediumBrush}" CornerRadius="10" Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="📝 메모" FontWeight="SemiBold" FontSize="14"
+                                   Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,15"/>
+                        <TextBox Height="80" TextWrapping="Wrap" AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Text="{Binding CurrentBook.Memo, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- 버튼 영역 -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="💾 저장" Margin="0,0,10,0"
+                    Command="{Binding SaveCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                    Style="{StaticResource SuccessButton}"/>
+            <Button Content="✖️ 취소"
+                    Command="{Binding CancelCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                    Style="{StaticResource SecondaryButton}"/>
+        </StackPanel>
+    </Grid>
+</Window>
